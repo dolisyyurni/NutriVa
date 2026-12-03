@@ -5,13 +5,13 @@ import (
 
     "github.com/joho/godotenv"
 
-    "backend/config"
+    "github.com/dolisyyurni/backend/config"
 )
 
 func main() {
-    err := godotenv.Load()
+    err := godotenv.Load("../.env")
     if err != nil {
-        log.Fatal("Failed to load .env")
+        log.Fatal("Failed to load .env: %v", err)
     }
 
     db, err := config.ConnectDB()
