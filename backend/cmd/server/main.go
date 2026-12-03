@@ -1,19 +1,25 @@
 package main
 
 import (
-    "net/http"
+    "log"
 
-    "github.com/gin-gonic/gin"
+    "github.com/joho/godotenv"
+
+    "backend/config"
 )
 
 func main() {
-    router := gin.Default()
+    err := godotenv.Load()
+    if err != nil {
+        log.Fatal("Failed to load .env")
+    }
 
-    router.GET("/api/health", func(c *gin.Context) {
-        c.JSON(http.StatusOK, gin.H{
-            "message": "NutriCare API is running",
-        })
-    })
+    db, err := config.ConnectDB()
+    if err != nil {
+        log.Fatal("Database connection failed:", err)
+    }
 
-    router.Run(":8080")
+    defer db.Close()
+
+    log.Println("NutriVa database connected!")
 }
