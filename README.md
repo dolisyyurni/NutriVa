@@ -1,6 +1,6 @@
 # NutriVa
 
-NutriVa is a wellness authentication experience built with Vue 3 and Vite, backed by a Go API using Gin and PostgreSQL.
+NutriVa is a nutrition management system developed to support dietitians at a private hospital in Indonesia by streamlining patient data management, nutritional assessments, and dietary monitoring.
 
 ## Run the frontend
 
