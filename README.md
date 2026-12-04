@@ -1,73 +1,50 @@
 # NutriVa
 
-This template should help get you started developing with Vue 3 in Vite.
+NutriVa is a wellness authentication experience built with Vue 3 and Vite, backed by a Go API using Gin and PostgreSQL.
 
-## Recommended IDE Setup
-
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
-
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+## Run the frontend
 
 ```sh
 npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
 npm run dev
 ```
 
-### Type-Check, Compile and Minify for Production
+By default, the frontend sends API requests to `http://localhost:8080`. Set `VITE_API_URL` if your API is hosted elsewhere.
+
+## Run the backend
+
+Create `backend/.env` with your PostgreSQL credentials and a secure JWT secret:
+
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=postgres
+DB_PASSWORD=your-password
+DB_NAME=nutriva
+DB_SSLMODE=disable
+JWT_SECRET=replace-with-a-random-secret-at-least-32-characters
+FRONTEND_ORIGIN=http://localhost:5173
+```
+
+The database must contain a `users` table with these columns: `id` (automatically generated UUID), `full_name`, `email` (unique), `password_hash`, `role`, `phone` (nullable), `is_active`, `created_at`, and `updated_at`. Sign-up creates users with the `patient` role. Run your database schema migration before starting the backend if the table does not exist yet.
+
+```sh
+cd backend
+go run ./cmd/server
+```
+
+## API endpoints
+
+- `POST /api/auth/signup` — JSON `{ "full_name": "Your Name", "email": "name@example.com", "password": "at-least-8-characters" }`
+- `POST /api/auth/login` — JSON `{ "email": "name@example.com", "password": "your-password" }`
+- `GET /api/health`
+
+Sign-up and sign-in return the user profile and a signed HMAC bearer token that expires after 24 hours. Passwords are hashed with bcrypt and are never returned to the frontend.
+
+## Project commands
 
 ```sh
 npm run build
-```
-
-### Run Unit Tests with [Vitest](https://vitest.dev/)
-
-```sh
 npm run test:unit
-```
-
-### Run End-to-End Tests with [Playwright](https://playwright.dev)
-
-```sh
-# Install browsers for the first run
-npx playwright install
-
-# When testing on CI, must build the project first
-npm run build
-
-# Runs the end-to-end tests
 npm run test:e2e
-# Runs the tests only on Chromium
-npm run test:e2e -- --project=chromium
-# Runs the tests of a specific file
-npm run test:e2e -- tests/example.spec.ts
-# Runs the tests in debug mode
-npm run test:e2e -- --debug
-```
-
-### Lint with [ESLint](https://eslint.org/)
-
-```sh
-npm run lint
 ```
