@@ -336,3 +336,251 @@ func (h *AuthHandler) Me(c *gin.Context) {
     })
 }
 
+// GOOGLE LOGIN - START
+
+func (h *AuthHandler) GoogleLogin(c *gin.Context) {
+    stateBytes := make([]byte, 32)
+
+    if _, err := rand.Read(stateBytes); err != nil {
+        c.JSON(500, gin.H{"message": "OAuth initialization failed"})
+        return
+    }
+
+    state := hex.EncodeToString(stateBytes)
+
+    c.SetCookie(
+        "oauth_state",
+        state,
+        600,
+        "/",
+        "",
+        cookieSecure(),
+        true,
+    )
+
+    url := h.OAuth.AuthCodeURL(
+        state,
+        oauth2.AccessTypeOnline,
+    )
+
+    c.Redirect(http.StatusTemporaryRedirect, url)
+}
+
+// GOOGLE LOGIN - CALLBACK
+
+func (h *AuthHandler) GoogleCallback(c *gin.Context) {
+    stateCookie, err := c.Cookie("oauth_state")
+
+    h.clearOAuthState(c)
+
+    if err != nil ||
+        stateCookie == "" ||
+        stateCookie != c.Query("state") {
+        c.JSON(http.StatusBadRequest, gin.H{
+            "message": "Invalid OAuth state",
+        })
+        return
+    }
+
+    code := c.Query("code")
+
+    if code == "" {
+        c.JSON(http.StatusBadRequest, gin.H{
+            "message": "Google authorization failed",
+        })
+        return
+    }
+
+    token, err := h.OAuth.Exchange(
+        c.Request.Context(),
+        code,
+    )
+
+    if err != nil {
+        c.JSON(http.StatusUnauthorized, gin.H{
+            "message": "Google authentication failed",
+        })
+        return
+    }
+
+    client := h.OAuth.Client(
+        c.Request.Context(),
+        token,
+    )
+
+    response, err := client.Get(
+        "https://www.googleapis.com/oauth2/v3/userinfo",
+    )
+
+    if err != nil {
+        c.JSON(500, gin.H{"message": "Failed to retrieve Google profile"})
+        return
+    }
+    defer response.Body.Close()
+
+    if response.StatusCode != http.StatusOK {
+        c.JSON(http.StatusUnauthorized, gin.H{
+            "message": "Invalid Google profile",
+        })
+        return
+    }
+
+    var googleUser struct {
+        Sub           string `json:"sub"`
+        Email         string `json:"email"`
+        Name          string `json:"name"`
+        EmailVerified bool   `json:"email_verified"`
+    }
+
+    if err := json.NewDecoder(response.Body).Decode(&googleUser); err != nil {
+        c.JSON(500, gin.H{"message": "Invalid Google response"})
+        return
+    }
+
+    if googleUser.Sub == "" ||
+        googleUser.Email == "" ||
+        !googleUser.EmailVerified {
+        c.JSON(http.StatusUnauthorized, gin.H{
+            "message": "Google email is not verified",
+        })
+        return
+    }
+
+    googleUser.Email = strings.ToLower(
+        strings.TrimSpace(googleUser.Email),
+    )
+
+    var (
+        id       string
+        email    string
+        role     string
+        active   bool
+    )
+
+    // 1. Cari berdasarkan Google ID.
+    err = h.DB.QueryRow(
+        c.Request.Context(),
+        `
+        SELECT id, email, role, is_active
+        FROM users
+        WHERE google_sub = $1
+        `,
+        googleUser.Sub,
+    ).Scan(&id, &email, &role, &active)
+
+    if errors.Is(err, pgx.ErrNoRows) {
+        // 2. Cari berdasarkan email.
+        err = h.DB.QueryRow(
+            c.Request.Context(),
+            `
+            SELECT id, email, role, is_active
+            FROM users
+            WHERE LOWER(email) = LOWER($1)
+            `,
+            googleUser.Email,
+        ).Scan(&id, &email, &role, &active)
+
+        if errors.Is(err, pgx.ErrNoRows) {
+            // 3. Akun baru dibuat sebagai pending.
+            randomPassword := make([]byte, 32)
+
+            if _, err := rand.Read(randomPassword); err != nil {
+                c.JSON(500, gin.H{"message": "Account creation failed"})
+                return
+            }
+
+            passwordHash, err := bcrypt.GenerateFromPassword(
+                randomPassword,
+                bcrypt.DefaultCost,
+            )
+
+            if err != nil {
+                c.JSON(500, gin.H{"message": "Account creation failed"})
+                return
+            }
+
+            id = uuid.NewString()
+            role = "nutritionist"
+            active = false
+
+            _, err = h.DB.Exec(
+                c.Request.Context(),
+                `
+                INSERT INTO users (
+                    id, full_name, email, password_hash,
+                    google_sub, role, is_active,
+                    created_at, updated_at
+                )
+                VALUES ($1, $2, $3, $4, $5,
+                        'nutritionist', false, NOW(), NOW())
+                `,
+                id,
+                googleUser.Name,
+                googleUser.Email,
+                string(passwordHash),
+                googleUser.Sub,
+            )
+
+            if err != nil {
+                c.JSON(500, gin.H{"message": "Account creation failed"})
+                return
+            }
+        } else if err == nil {
+            // 4. Hubungkan Google dengan akun lama.
+            _, err = h.DB.Exec(
+                c.Request.Context(),
+                `
+                UPDATE users
+                SET google_sub = $1, updated_at = NOW()
+                WHERE id = $2 AND google_sub IS NULL
+                `,
+                googleUser.Sub,
+                id,
+            )
+
+            if err != nil {
+                c.JSON(500, gin.H{"message": "Account linking failed"})
+                return
+            }
+        }
+    }
+
+    if err != nil {
+        c.JSON(500, gin.H{"message": "Account lookup failed"})
+        return
+    }
+
+    if !active {
+        c.Redirect(
+            http.StatusTemporaryRedirect,
+            os.Getenv("FRONTEND_URL")+"/login?status=pending",
+        )
+        return
+    }
+
+    jwtToken, err := h.generateJWT(id, email, role)
+
+    if err != nil {
+        c.JSON(500, gin.H{"message": "Token generation failed"})
+        return
+    }
+
+    h.setTokenCookie(c, jwtToken)
+
+    c.Redirect(
+        http.StatusTemporaryRedirect,
+        os.Getenv("FRONTEND_URL")+"/auth/callback",
+    )
+}
+
+func (h *AuthHandler) clearOAuthState(c *gin.Context) {
+    c.SetCookie(
+        "oauth_state",
+        "",
+        -1,
+        "/",
+        "",
+        cookieSecure(),
+        true,
+    )
+}
