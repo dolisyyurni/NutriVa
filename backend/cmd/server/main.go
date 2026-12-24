@@ -22,7 +22,7 @@ func main() {
         log.Fatal("JWT_SECRET is required")
     }
 
-    db, err := config.ConnectDatabase()
+    db, err := config.ConnectDB()
 
     if err != nil {
         log.Fatal("Database connection failed:", err)
