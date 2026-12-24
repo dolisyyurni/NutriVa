@@ -63,10 +63,10 @@ async function submitForm() {
       <div class="mb-6 grid grid-cols-2 rounded-[9px] bg-surface p-1" role="tablist" aria-label="Choose account type">
         <button type="button" role="tab" :aria-selected="isSignup" @click="switchMode('signup')"
           class="h-[38px] cursor-pointer rounded-md text-xs"
-          :class="isSignup ? 'bg-white font-bold text-brand-800 shadow-sm' : 'text-muted'">Create account</button>
+          :class="isSignup ? 'bg-white font-bold text-brand-800 shadow-sm dark:bg-night-panel dark:text-night-accent' : 'text-muted'">Create account</button>
         <button type="button" role="tab" :aria-selected="!isSignup" @click="switchMode('login')"
           class="h-[38px] cursor-pointer rounded-md text-xs"
-          :class="!isSignup ? 'bg-white font-bold text-brand-800 shadow-sm' : 'text-muted'">Sign in</button>
+          :class="!isSignup ? 'bg-white font-bold text-brand-800 shadow-sm dark:bg-night-panel dark:text-night-accent' : 'text-muted'">Sign in</button>
       </div>
       <form class="flex flex-col gap-4" @submit.prevent="submitForm" novalidate>
         <label v-if="isSignup" class="flex flex-col gap-1.5 text-[11px] font-semibold text-ink-soft">
@@ -98,13 +98,13 @@ async function submitForm() {
         </label>
         <div v-if="!isSignup" class="flex items-center justify-between text-[10px]">
           <label class="flex cursor-pointer items-center gap-2 text-muted"><input type="checkbox" class="size-3.5 accent-brand-600" /> Remember me</label>
-          <a href="#help" class="font-semibold text-brand-600">Forgot password?</a>
+          <a href="#help" class="font-semibold text-brand-600 dark:text-night-accent">Forgot password?</a>
         </div>
         <button type="submit" :disabled="loading" class="mt-0.5 flex h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-[7px] bg-brand-700 text-xs font-bold text-white shadow-md transition hover:-translate-y-px hover:bg-brand-800 disabled:cursor-wait disabled:opacity-65">
           {{ loading ? 'Please wait…' : isSignup ? 'Create your free account' : 'Sign in to your account' }}
           <svg class="size-4 stroke-current" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
         </button>
-        <p v-if="message" role="status" class="rounded-md px-3 py-2.5 text-[11px] leading-relaxed" :class="error ? 'bg-error-surface text-error' : 'bg-success-surface text-brand-700'">{{ message }}</p>
+        <p v-if="message" role="status" class="rounded-md px-3 py-2.5 text-[11px] leading-relaxed" :class="error ? 'bg-error-surface text-error' : 'bg-success-surface text-brand-700 dark:text-night-accent'">{{ message }}</p>
       </form>
       <div class="my-4 flex items-center gap-3">
         <span class="h-px flex-1 bg-line"></span><small class="text-[10px] text-muted-light">or continue with</small><span class="h-px flex-1 bg-line"></span>
@@ -113,10 +113,10 @@ async function submitForm() {
         <svg class="size-4" viewBox="0 0 24 24" aria-hidden="true"><path class="fill-google-blue" d="M21.6 12.23c0-.71-.06-1.39-.18-2.05H12v3.88h5.38a4.6 4.6 0 0 1-2 3.02v2.52h3.24c1.9-1.75 2.98-4.32 2.98-7.37Z"/><path class="fill-google-green" d="M12 22c2.7 0 4.97-.9 6.62-2.4l-3.24-2.52c-.9.6-2.05.96-3.38.96-2.6 0-4.8-1.76-5.6-4.12H3.05v2.6A10 10 0 0 0 12 22Z"/><path class="fill-google-yellow" d="M6.4 13.92a6 6 0 0 1 0-3.84v-2.6H3.05a10 10 0 0 0 0 9.04l3.35-2.6Z"/><path class="fill-google-red" d="M12 5.96c1.47 0 2.8.5 3.82 1.5l2.87-2.87C16.96 2.95 14.7 2 12 2a10 10 0 0 0-8.95 5.48l3.35 2.6c.8-2.36 3-4.12 5.6-4.12Z"/></svg>
         Continue with Google
       </button>
-      <p class="mt-4 text-center text-[9px] leading-[1.75] text-muted">By continuing, you agree to our <a href="#terms" class="font-semibold text-brand-600">Terms &amp; Conditions</a> and <a href="#privacy" class="font-semibold text-brand-600">Privacy Policy</a>.</p>
+      <p class="mt-4 text-center text-[9px] leading-[1.75] text-muted">By continuing, you agree to our <a href="#terms" class="font-semibold text-brand-600 dark:text-night-accent">Terms &amp; Conditions</a> and <a href="#privacy" class="font-semibold text-brand-600 dark:text-night-accent">Privacy Policy</a>.</p>
     </div>
     <footer class="flex w-full max-w-[390px] justify-between text-[9px] text-muted-light max-[680px]:max-w-[420px]">
-      <span>© 2026 NutriVa Health</span><a href="#help" class="text-muted">Need help? <strong class="font-semibold text-brand-600">Contact us</strong></a>
+      <span>© 2026 NutriVa Health</span><a href="#help" class="text-muted">Need help? <strong class="font-semibold text-brand-600 dark:text-night-accent">Contact us</strong></a>
     </footer>
   </section>
 </template>
