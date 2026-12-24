@@ -5,7 +5,7 @@ import (
     "github.com/jackc/pgx/v5/pgxpool"
 
     "github.com/dolisyyurni/backend/internal/handlers"
-    "github.com/dolisyyurni/backend/internal/middleware"
+    "github.com/dolisyyurni/backend/middleware"
 )
 
 func SetupRoutes(
