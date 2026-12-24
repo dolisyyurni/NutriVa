@@ -1,82 +1,110 @@
 package repositories
 
 import (
-	"context"
-	"errors"
+    "context"
+    "errors"
 
-	"github.com/dolisyyurni/backend/internal/models"
-	"github.com/jackc/pgx/v5/pgconn"
-	"github.com/jackc/pgx/v5/pgxpool"
+    "github.com/google/uuid"
+    "github.com/jackc/pgx/v5"
+    "github.com/jackc/pgx/v5/pgxpool"
+    "github.com/dolisyyurni/backend/internal/models"
 )
 
 type UserRepository struct {
-	DB *pgxpool.Pool
-}
-
-func (r *UserRepository) Create(ctx context.Context, fullName, email, passwordHash string) (*models.User, error) {
-	const query = `
-		INSERT INTO users (full_name, email, password_hash, role, is_active)
-		VALUES ($1, $2, $3, 'patient', TRUE)
-		RETURNING id, full_name, email, password_hash, role, phone, is_active, created_at, updated_at
-	`
-	var user models.User
-	err := r.DB.QueryRow(ctx, query, fullName, email, passwordHash).Scan(
-		&user.ID, &user.FullName, &user.Email, &user.PasswordHash, &user.Role,
-		&user.Phone, &user.IsActive, &user.CreatedAt, &user.UpdatedAt,
-	)
-	if err != nil {
-		var pgErr *pgconn.PgError
-		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-			return nil, errors.New("email already registered")
-		}
-		return nil, err
-	}
-	return &user, nil
+    DB *pgxpool.Pool
 }
 
 func NewUserRepository(db *pgxpool.Pool) *UserRepository {
-	return &UserRepository{
-		DB: db,
-	}
+    return &UserRepository{DB: db}
 }
 
 func (r *UserRepository) FindByEmail(
-	ctx context.Context,
-	email string,
+    ctx context.Context,
+    email string,
 ) (*models.User, error) {
+    user := &models.User{}
 
-	query := `
-        SELECT
-            id,
-            full_name,
-            email,
-            password_hash,
-            role,
-            phone,
-            is_active,
-            created_at,
-            updated_at
+    err := r.DB.QueryRow(ctx, `
+        SELECT id, full_name, email,
+               password_hash, role,
+               is_active, created_at, updated_at
         FROM users
-        WHERE email = $1
-    `
+        WHERE LOWER(email) = LOWER($1)
+    `, email).Scan(
+        &user.ID,
+        &user.FullName,
+        &user.Email,
+        &user.PasswordHash,
+        &user.Role,
+        &user.IsActive,
+        &user.CreatedAt,
+        &user.UpdatedAt,
+    )
 
-	var user models.User
+    if err != nil {
+        return nil, err
+    }
 
-	err := r.DB.QueryRow(ctx, query, email).Scan(
-		&user.ID,
-		&user.FullName,
-		&user.Email,
-		&user.PasswordHash,
-		&user.Role,
-		&user.Phone,
-		&user.IsActive,
-		&user.CreatedAt,
-		&user.UpdatedAt,
-	)
+    return user, nil
+}
 
-	if err != nil {
-		return nil, err
-	}
+func (r *UserRepository) FindByID(
+    ctx context.Context,
+    id string,
+) (*models.User, error) {
+    user := &models.User{}
 
-	return &user, nil
+    err := r.DB.QueryRow(ctx, `
+        SELECT id, full_name, email,
+               password_hash, role,
+               is_active, created_at, updated_at
+        FROM users
+        WHERE id = $1
+    `, id).Scan(
+        &user.ID,
+        &user.FullName,
+        &user.Email,
+        &user.PasswordHash,
+        &user.Role,
+        &user.IsActive,
+        &user.CreatedAt,
+        &user.UpdatedAt,
+    )
+
+    return user, err
+}
+
+func (r *UserRepository) Create(
+    ctx context.Context,
+    fullName, email, passwordHash, phone string,
+) error {
+    id := uuid.NewString()
+
+    _, err := r.DB.Exec(ctx, `
+        INSERT INTO users (
+            id, full_name, email,
+            password_hash, role,
+            phone, is_active,
+            created_at, updated_at
+        )
+        VALUES (
+            $1, $2, $3, $4,
+            'nutritionist', $5, false,
+            NOW(), NOW()
+        )
+    `,
+        id,
+        fullName,
+        email,
+        passwordHash,
+        phone,
+    )
+
+    return err
+}
+
+var ErrUserNotFound = errors.New("user not found")
+
+func IsNotFound(err error) bool {
+    return errors.Is(err, pgx.ErrNoRows)
 }
