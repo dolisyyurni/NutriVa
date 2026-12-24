@@ -1,6 +1,8 @@
 # NutriVa
 
-NutriVa is a wellness authentication experience built with Vue 3 and Vite, backed by a Go API using Gin and PostgreSQL.
+NutriVa is a wellness authentication experience built with Vue 3, TypeScript, Tailwind CSS, and Vite, backed by a Go API using Gin and PostgreSQL.
+
+The root `src/App.vue` assembles the brand panel and `src/components/signInPage.vue`. Tailwind is configured through the Vite plugin, with global font settings in `src/assets/main.css`.
 
 ## Run the frontend
 
