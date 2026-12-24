@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import BrandPanel from './components/BrandPanel.vue'
-import SignInPage from './components/signInPage.vue'
+import SignInPage from './components/SignInPage.vue'
 import ThemeToggle from './components/ThemeToggle.vue'
 </script>
 

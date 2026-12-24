@@ -7,36 +7,73 @@
   --font-sans: "DM Sans", sans-serif;
   --font-display: "Manrope", sans-serif;
 
-  --color-brand-50: #eff6ff;
-  --color-brand-100: #dfecff;
-  --color-brand-200: #d2e4ff;
-  --color-brand-300: #83a9dd;
-  --color-brand-400: #438be0;
-  --color-brand-500: #3978c5;
-  --color-brand-600: #2563b8;
-  --color-brand-700: #215bb0;
-  --color-brand-800: #1e4f91;
-  --color-brand-900: #17365c;
-  --color-brand-glow: #b6d5ff8f;
+  --color-brand-50: #eef4e6;
+  --color-brand-100: #e6eddb;
+  --color-brand-200: #e1ebd8;
+  --color-brand-300: #a5b58b;
+  --color-brand-400: #79a559;
+  --color-brand-500: #779362;
+  --color-brand-600: #587748;
+  --color-brand-700: #324d34;
+  --color-brand-800: #28442f;
+  --color-brand-900: #203824;
+  --color-brand-glow: #cde5b78f;
+  --color-brand-hover: #263f28;
+  --color-brand-tab: #304b31;
+  --color-brand-rating: #9aab63;
+  --color-brand-arrow: #62804e;
+  --color-logo-foreground: #f3f5e9;
+  --color-checkbox: #45633f;
+
+  --color-hero-title: #233628;
+  --color-hero-accent: #688d50;
+  --color-hero-copy: #687563;
+  --color-hero-label: #627259;
+  --color-hero-caption: #828b7d;
+  --color-hero-meta: #87917e;
+  --color-hero-stat: #324334;
+  --color-hero-divider: #d4ddcb;
+  --color-hero-border: #e9efdf;
+  --color-hero-rule: #4f634429;
+  --color-hero-outline: #62804e1f;
+  --color-hero-dot: #7e9e60;
+  --color-hero-dot-ring: #7e9e6021;
+  --color-avatar-one: #d1a48d;
+  --color-avatar-two: #778a69;
+  --color-avatar-three: #c3a26f;
+  --color-avatar-four: #edf2e7;
 
   --color-page: #ffffff;
-  --color-night-bg: #0b1424;
-  --color-night-panel: #14243b;
-  --color-night-panel-end: #1b3455;
-  --color-night-accent: #93c5fd;
+  --color-body: #20251e;
+  --color-night-bg: #101a14;
+  --color-night-panel: #1a2b20;
+  --color-night-panel-end: #243a29;
+  --color-night-accent: #b8d79e;
 
-  --color-ink: #20334d;
-  --color-ink-soft: #34465e;
-  --color-muted: #64748b;
-  --color-muted-dark: #526b8b;
-  --color-muted-light: #8293a8;
-  --color-muted-faint: #a0aec0;
-  --color-line: #dce5f1;
-  --color-surface: #f0f5fc;
-  --color-surface-light: #f5f9ff;
-  --color-success-surface: #e7f1ff;
+  --color-ink: #252b23;
+  --color-ink-soft: #40463d;
+  --color-muted: #858a82;
+  --color-muted-dark: #627259;
+  --color-muted-light: #a2a69f;
+  --color-muted-faint: #b2b6ae;
+  --color-line: #e5e8e1;
+  --color-surface: #f4f5f1;
+  --color-surface-light: #fafbf9;
+  --color-success-surface: #edf4e9;
   --color-error: #a74439;
   --color-error-surface: #fbefed;
+  --color-validation-error: #ba4b42;
+  --color-form-label: #829276;
+  --color-form-link: #587748;
+  --color-form-icon: #8f978a;
+  --color-input-ink: #30362e;
+  --color-form-secondary: #70776d;
+  --color-form-link-muted: #8b9188;
+  --color-form-button-text: #51574f;
+  --color-form-divider: #eceee9;
+  --color-form-divider-label: #a1a69e;
+  --color-form-legal: #9a9f97;
+  --color-success-text: #44633c;
 
   --color-google-blue: #4285f4;
   --color-google-green: #34a853;
@@ -47,18 +84,40 @@
 .dark {
   color-scheme: dark;
   --color-page: var(--color-night-bg);
-  --color-ink: #e2edff;
-  --color-ink-soft: #c6d6ec;
-  --color-muted: #a5b7cf;
-  --color-muted-dark: #afc2dc;
-  --color-muted-light: #90a7c4;
-  --color-muted-faint: #7186a2;
-  --color-line: #30445e;
-  --color-surface: #16263d;
-  --color-surface-light: #1b304c;
-  --color-success-surface: #173453;
+  --color-body: #e4efdf;
+  --color-ink: #e4efdf;
+  --color-ink-soft: #cbdcc5;
+  --color-muted: #a9bca5;
+  --color-muted-dark: #afc3a7;
+  --color-muted-light: #91a68c;
+  --color-muted-faint: #788e73;
+  --color-line: #344b37;
+  --color-surface: #1b2d20;
+  --color-surface-light: #243a29;
+  --color-success-surface: #243b28;
   --color-error: #f5a59e;
   --color-error-surface: #3c232c;
+  --color-validation-error: #f5a59e;
+  --color-form-label: #afc3a7;
+  --color-form-link: #b8d79e;
+  --color-form-icon: #91a68c;
+  --color-input-ink: #e4efdf;
+  --color-form-secondary: #a9bca5;
+  --color-form-link-muted: #a9bca5;
+  --color-form-button-text: #cbdcc5;
+  --color-form-divider: #344b37;
+  --color-form-divider-label: #91a68c;
+  --color-form-legal: #a9bca5;
+  --color-hero-copy: #afc3a7;
+  --color-hero-label: #afc3a7;
+  --color-hero-caption: #afc3a7;
+  --color-hero-meta: #afc3a7;
+  --color-hero-stat: #cbdcc5;
+  --color-hero-divider: #344b37;
+  --color-hero-border: #344b37;
+  --color-hero-rule: #344b37;
+  --color-hero-outline: #344b37;
+  --color-success-text: #b8d79e;
 }
 
 @utility brand-panel-background {
@@ -77,7 +136,7 @@
   body {
     min-width: 360px;
     min-height: 100vh;
-    color: var(--color-ink);
+    color: var(--color-body);
     background: var(--color-page);
   }
 }
