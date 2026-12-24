@@ -11,6 +11,8 @@ npm run dev
 
 By default, the frontend sends API requests to `http://localhost:8080`. Set `VITE_API_URL` if your API is hosted elsewhere.
 
+The shared Tailwind color palette and fonts are defined in `src/assets/global.css`. Components use named utilities such as `text-brand-600`, `bg-surface`, and `border-line`.
+
 ## Project commands
 
 ```sh
