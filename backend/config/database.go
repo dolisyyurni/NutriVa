@@ -1,4 +1,3 @@
-
 package config
 
 import (
@@ -13,7 +12,7 @@ import (
 )
 
 func ConnectDB() (*pgxpool.Pool, error) {
-    // Read environment variables
+    
     dbHost := os.Getenv("DB_HOST")
     dbPort := os.Getenv("DB_PORT")
     dbUser := os.Getenv("DB_USER")
@@ -21,7 +20,6 @@ func ConnectDB() (*pgxpool.Pool, error) {
     dbName := os.Getenv("DB_NAME")
     dbSSLMode := os.Getenv("DB_SSLMODE")
 
-    // Validate required variables
     if dbHost == "" || dbPort == "" ||
         dbUser == "" || dbPassword == "" ||
         dbName == "" {
@@ -34,7 +32,6 @@ func ConnectDB() (*pgxpool.Pool, error) {
         dbSSLMode = "disable"
     }
 
-    // Build connection URL safely
     connURL := url.URL{
         Scheme: "postgres",
         User: url.UserPassword(dbUser, dbPassword),
@@ -46,7 +43,6 @@ func ConnectDB() (*pgxpool.Pool, error) {
     query.Set("sslmode", dbSSLMode)
     connURL.RawQuery = query.Encode()
 
-    // Parse PostgreSQL configuration
     config, err := pgxpool.ParseConfig(connURL.String())
     if err != nil {
         return nil, fmt.Errorf(
@@ -54,7 +50,6 @@ func ConnectDB() (*pgxpool.Pool, error) {
         )
     }
 
-    // Create connection pool
     ctx, cancel := context.WithTimeout(
         context.Background(),
         10*time.Second,
@@ -68,7 +63,6 @@ func ConnectDB() (*pgxpool.Pool, error) {
         )
     }
 
-    // Test connection
     if err := db.Ping(ctx); err != nil {
         db.Close()
         return nil, fmt.Errorf(
