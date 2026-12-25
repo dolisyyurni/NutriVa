@@ -28,17 +28,39 @@ func NewAuthService(users *repositories.UserRepository, tokenSecret string) *Aut
 	return &AuthService{users: users, tokenKey: []byte(tokenSecret)}
 }
 
-func (s *AuthService) Register(ctx context.Context, fullName, email, password string) (*models.User, string, error) {
-	passwordHash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
-	if err != nil {
-		return nil, "", fmt.Errorf("hash password: %w", err)
-	}
-	user, err := s.users.Create(ctx, fullName, email, string(passwordHash))
-	if err != nil {
-		return nil, "", err
-	}
-	token, err := s.issueToken(user)
-	return user, token, err
+func (s *AuthService) Register(
+    ctx context.Context,
+    fullName, email, password string,
+) (*models.User, string, error) {
+
+    email = NormalizeEmail(email)
+
+    // Hash password
+    passwordHash, err := bcrypt.GenerateFromPassword(
+        []byte(password),
+        bcrypt.DefaultCost,
+    )
+    if err != nil {
+        return nil, "", fmt.Errorf("hash password: %w", err)
+    }
+
+    err = s.users.Create(
+        ctx,
+        fullName,
+        email,
+        string(passwordHash),
+        "",
+    )
+    if err != nil {
+        return nil, "", err
+    }
+
+    user, err := s.users.FindByEmail(ctx, email)
+    if err != nil {
+        return nil, "", fmt.Errorf("find created user: %w", err)
+    }
+
+    return user, "", nil
 }
 
 func (s *AuthService) Login(ctx context.Context, email, password string) (*models.User, string, error) {
